@@ -1,13 +1,13 @@
-import { esc, toast, api, formatDay, icon, appIcon, shotImg } from "./util.js?v=2026112804";
-import { initMotion, refreshMotion } from "./motion.js?v=2026112804";
-import { bindThemeSwitch } from "./theme.js?v=2026112804";
-import { initAdmin } from "./admin.js?v=2026112804";
-import { initDanmaku } from "./danmaku.js?v=2026112804";
-import { initPalette } from "./palette.js?v=2026112804";
-import { noteHref } from "../shared/notes.mjs?v=2026112804";
-import { renderHeroTitle } from "./hero.js?v=2026112804";
-import { initMarquee, refreshMarquee } from "./marquee.js?v=2026112804";
-import { initAssistant } from "./assistant.js?v=2026112804";
+import { esc, toast, api, formatDay, icon, appIcon, shotImg } from "./util.js?v=2026112805";
+import { initMotion, refreshMotion } from "./motion.js?v=2026112805";
+import { bindThemeSwitch } from "./theme.js?v=2026112805";
+import { initAdmin } from "./admin.js?v=2026112805";
+import { initDanmaku } from "./danmaku.js?v=2026112805";
+import { initPalette } from "./palette.js?v=2026112805";
+import { noteHref } from "../shared/notes.mjs?v=2026112805";
+import { renderHeroTitle } from "./hero.js?v=2026112805";
+import { initMarquee, refreshMarquee } from "./marquee.js?v=2026112805";
+import { initAssistant } from "./assistant.js?v=2026112805";
 
 const RESEARCH = "https://fresearch.cc.cd/";
 const TELEGRAM_URL = "https://t.me/chaestgetrichbot";
@@ -97,9 +97,87 @@ function socialById(id) {
   return listedSocials().find((item) => item.id === id);
 }
 
+const visitFormat = new Intl.NumberFormat("zh-CN", { notation: "compact", maximumFractionDigits: 1 });
+let statCells;
+let statProgress = 0;
+let finishStatCount;
+
+function paintStats(progress) {
+  statProgress = progress;
+  for (const stat of statCells) {
+    const value = Math.round(stat.value * progress);
+    const text = stat.compact ? visitFormat.format(value) : String(value);
+    if (stat.digit.textContent !== text) stat.digit.textContent = text;
+  }
+}
+
+function observeStats(row) {
+  let visible = false;
+  let frame = 0;
+  let start;
+  const observer = new IntersectionObserver((entries) => {
+    visible = entries[entries.length - 1].isIntersecting;
+    sync();
+  });
+  function finish() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    observer.disconnect();
+    document.removeEventListener("visibilitychange", sync);
+    reducedMotion.removeEventListener?.("change", sync);
+    finishStatCount = null;
+    paintStats(1);
+  }
+  function tick(time) {
+    start ??= time;
+    const t = (time - start) / 700;
+    if (t >= 1) return finish();
+    paintStats(1 - (1 - t) ** 3);
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    if (statProgress === 1) return;
+    if (reducedMotion.matches || ((document.hidden || !visible) && frame)) return finish();
+    if (visible && !document.hidden && !frame) frame = requestAnimationFrame(tick);
+  }
+  finishStatCount = finish;
+  document.addEventListener("visibilitychange", sync);
+  reducedMotion.addEventListener?.("change", sync);
+  observer.observe(row);
+}
+
+function renderStats() {
+  const row = document.getElementById("statRow");
+  if (!statCells) {
+    row.innerHTML = ["在线站点", "条观点", "只在盯", "次到访"].map((label) =>
+      `<div class="stat"><b aria-hidden="true"></b><span class="sr-only"></span><span>${label}</span></div>`
+    ).join("");
+    statCells = Array.from(row.querySelectorAll(".stat"), (cell, index) => ({
+      cell, digit: cell.querySelector("b"), exact: cell.querySelector(".sr-only"), compact: index === 3,
+    }));
+  }
+  const values = [
+    liveProjects().length,
+    (state.notes.items || []).length,
+    (state.watchlist.sectors || []).reduce((sum, sector) => sum + (sector.stocks || []).length, 0),
+    Number(state.hits?.total || 0),
+  ];
+  statCells.forEach((stat, index) => {
+    if (stat.value === values[index]) return;
+    stat.value = values[index];
+    stat.exact.textContent = String(stat.value);
+    stat.cell.hidden = stat.compact && !stat.value;
+  });
+  if (state.admin || reducedMotion.matches || typeof IntersectionObserver === "undefined") {
+    if (finishStatCount) return finishStatCount();
+    return paintStats(1);
+  }
+  paintStats(statProgress);
+  if (statProgress === 0 && !finishStatCount) observeStats(row);
+}
+
 function renderHero() {
   const profile = state.site.profile;
-  const projects = liveProjects();
   document.getElementById("profileKicker").textContent = profile.kicker;
   document.getElementById("profileName").innerHTML = `${esc(profile.name)}<span class="name-dot" aria-hidden="true">.</span>`;
   renderHeroTitle(profile.title);
@@ -117,15 +195,7 @@ function renderHero() {
     const label = nowBox.querySelector(".now-text");
     if (label) label.textContent = nowText || "写一句最近在做的事";
   }
-  const noteCount = (state.notes.items || []).length;
-  const stockCount = (state.watchlist.sectors || []).reduce((sum, sector) => sum + (sector.stocks || []).length, 0);
-  const visits = Number(state.hits?.total || 0);
-  document.getElementById("statRow").innerHTML = `
-    <div class="stat"><b>${projects.length}</b><span>在线站点</span></div>
-    <div class="stat"><b>${noteCount}</b><span>条观点</span></div>
-    <div class="stat"><b>${stockCount}</b><span>只在盯</span></div>
-    ${visits ? `<div class="stat"><b>${visits.toLocaleString("zh-CN", { notation: "compact", maximumFractionDigits: 1 })}</b><span>次到访</span></div>` : ""}
-  `;
+  renderStats();
 }
 
 function renderScene() {
@@ -391,7 +461,7 @@ async function countVisit() {
     try { sessionStorage.setItem("hubCounted", "1"); } catch (error) {}
   }
   state.hits = hits;
-  renderHero();
+  renderStats();
 }
 
 async function loadHealth() {
@@ -400,11 +470,19 @@ async function loadHealth() {
 }
 
 async function initialize() {
+  const entryHash = location.hash;
   bindThemeSwitch();
   await loadContent();
   render();
   initMotion();
   initMarquee();
+  // The sticky desk and live carousel change section offsets after the static page is painted.
+  if (entryHash && entryHash !== "#top" && window.performance?.getEntriesByType("navigation")[0]?.type !== "back_forward") {
+    const target = document.getElementById(entryHash.slice(1));
+    if (target?.matches("main section[id]")) requestAnimationFrame(() => {
+      if (location.hash === entryHash) target.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+  }
   try {
     const session = await api("/api/session");
     setAdmin(Boolean(session.admin));
@@ -437,10 +515,6 @@ async function initialize() {
     syncMarqueeButton(true);
   });
   reducedMotion.addEventListener?.("change", refreshSiteView);
-  // The live carousel changes the fallback grid's height; restore this section's deep link after rendering.
-  if (location.hash === "#opensource") {
-    requestAnimationFrame(() => document.getElementById("opensource")?.scrollIntoView({ block: "start", behavior: "instant" }));
-  }
   // 这两个都是装饰性的，失败就安静地保持静态兜底
   loadHealth().catch(() => {});
   countVisit().catch(() => {});

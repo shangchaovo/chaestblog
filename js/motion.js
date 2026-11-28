@@ -1,5 +1,5 @@
-import { initHeroMotion } from "./hero.js?v=2026112804";
-import { initGlass, refreshGlass } from "./glass.js?v=2026112804";
+import { initHeroMotion } from "./hero.js?v=2026112805";
+import { initGlass, refreshGlass } from "./glass.js?v=2026112805";
 
 // A shared, event-driven spring loop. Idle pages use CSS/WAAPI, not a JS ticker.
 let started = false;
@@ -21,6 +21,10 @@ let magnet;
 let sceneSpring;
 let sceneElement;
 let sceneBounds;
+let deskChapter;
+let deskStart = 0;
+let deskProgress = -1;
+const deskTravel = 360;
 let indicator;
 let indicatorSpring;
 let progress;
@@ -231,6 +235,7 @@ function reveal(entries) {
 export function refreshMotion() {
   if (!started) return;
   refreshGlass();
+  measureDesk();
   if (document.body.classList.contains("admin")) { boardPointer = null; clearPointer(); cancelPress(); }
   for (const [node, animation] of revealAnimations) if (!node.isConnected) animation.cancel();
   // Retire detached admin/content renders without keeping old nodes alive.
@@ -255,6 +260,33 @@ export function refreshMotion() {
   });
 }
 
+function paintDesk() {
+  if (!deskChapter?.classList.contains("desk-scroll")) return;
+  const position = Math.min(1, Math.max(0, (window.scrollY - deskStart) / deskTravel));
+  if (position === deskProgress) return;
+  deskProgress = position;
+  deskChapter.style.setProperty("--desk-progress", position.toFixed(4));
+}
+
+function measureDesk() {
+  if (!deskChapter) return;
+  const header = document.querySelector(".nav");
+  const top = header.offsetHeight + parseFloat(getComputedStyle(header).top) + 12;
+  const wideDesk = !reduce.matches && window.innerWidth >= 900 && !document.body.classList.contains("admin") &&
+    document.getElementById("sceneApps").childElementCount === 5;
+  // Measure the final column widths before deciding whether the whole desk can stay on screen.
+  deskChapter.classList.toggle("desk-layout", wideDesk);
+  const enabled = wideDesk && deskChapter.firstElementChild.offsetHeight + top + 12 <= window.innerHeight;
+  deskChapter.classList.toggle("desk-scroll", enabled);
+  deskProgress = -1;
+  if (enabled) {
+    deskChapter.style.setProperty("--desk-top", `${top}px`);
+    deskChapter.style.setProperty("--desk-travel", `${deskTravel}px`);
+    deskStart = deskChapter.getBoundingClientRect().top + window.scrollY - top;
+    paintDesk();
+  }
+}
+
 function syncPreference() {
   clearPointer();
   cancelPress();
@@ -270,8 +302,8 @@ function syncPreference() {
     moving.clear();
     for (const animation of revealAnimations.values()) animation.cancel();
     document.documentElement.classList.remove("hero-enter");
-    if (sceneElement) sceneElement.style.translate = "";
   }
+  measureDesk();
 }
 
 export function initMotion() {
@@ -288,6 +320,12 @@ export function initMotion() {
   }, { rootMargin: "80px" });
   sceneElement = document.querySelector(".liquid-scene");
   if (sceneElement) {
+    deskChapter = sceneElement.closest(".hero-bento");
+    if (deskChapter && typeof ResizeObserver !== "undefined") {
+      const geometry = new ResizeObserver(measureDesk);
+      geometry.observe(deskChapter.firstElementChild);
+      geometry.observe(document.querySelector(".nav"));
+    }
     const layer = sceneElement.querySelector(".scene-parallax");
     sceneSpring = springFor(layer, 2, ([x,y]) => { layer.style.transform = `rotateX(${y}deg) rotateY(${x}deg)`; }, 14);
     visibilityObserver.observe(sceneElement);
@@ -348,14 +386,13 @@ export function initMotion() {
       scrollFrame = 0;
       clearPointer();
       queueBoardPointer();
-      if (sceneElement && !reduce.matches && window.innerWidth > 720) {
-        sceneElement.style.translate = `0 ${Math.min(window.scrollY * .065, 18)}px`;
-      }
+      paintDesk();
       const height = document.documentElement.scrollHeight - window.innerHeight;
       if (progress) progress.style.transform = `scaleX(${height > 0 ? window.scrollY / height : 0})`;
     });
   }, { passive: true });
-  window.addEventListener("resize", clearPointer, { passive: true });
+  window.addEventListener("resize", () => { clearPointer(); measureDesk(); }, { passive: true });
+  window.addEventListener("pageshow", measureDesk);
   document.addEventListener("visibilitychange", () => {
     document.body.classList.toggle("motion-hidden", document.hidden);
     if (document.hidden) {

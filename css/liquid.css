@@ -197,6 +197,42 @@ body { overflow-x: clip; }
 .scene-featured .scene-app-copy .app-icon { width: 37px; height: 37px; }
 .scene-foot { position: relative; display: flex; align-items: center; gap: 9px; margin: 0; color: var(--sub); font-size: 12px; letter-spacing: .04em; }
 .scene-foot > span:last-child { margin-left: auto; color: var(--accent); font-size: 15px; animation: orbit-turn 12s linear infinite; }
+
+/* The preview and its four shortcuts close into a single tray. Each link keeps its own hit target. */
+.desk-scroll::after { content: ""; display: block; height: var(--desk-travel); }
+.desk-scroll .identity { position: sticky; top: var(--desk-top); }
+.desk-scroll .liquid-scene { --loose: calc(1 - var(--desk-progress)); }
+.desk-layout #sceneApps { width: 82%; margin-inline: auto; column-gap: 12px; }
+.desk-scroll #sceneApps::before {
+  content: ""; position: absolute; inset: 28px -10px; pointer-events: none;
+  border: 1px solid var(--glass-edge); border-radius: 28px;
+  background: var(--glass-fill); box-shadow: var(--glass-shadow);
+  opacity: var(--desk-progress); transform: scale(calc(.94 + .06 * var(--desk-progress)));
+}
+.desk-layout .scene-app-0 { width: 100%; }
+.desk-scroll .scene-app-1 { --scatter-x: -16%; --scatter-y: -6px; --scatter-angle: -5deg; --seat-y: 16px; }
+.desk-scroll .scene-app-2 { --scatter-x: 15%; --scatter-y: 4px; --scatter-angle: 4deg; --seat-y: 16px; }
+.desk-scroll .scene-app-3 { --scatter-x: -13%; --scatter-y: 7px; --scatter-angle: -4deg; --seat-y: -16px; }
+.desk-scroll .scene-app-4 { --scatter-x: 16%; --scatter-y: 0px; --scatter-angle: 5deg; --seat-y: -16px; }
+.desk-scroll .scene-app .scene-float {
+  animation: none;
+  transform: translate(calc(var(--scatter-x, 0%) * var(--loose)), calc(var(--scatter-y, 0px) * var(--loose) + var(--seat-y, 0px) * var(--desk-progress))) rotate(calc(var(--scatter-angle, -4deg) * var(--loose)));
+}
+.desk-scroll .scene-app-0 .scene-float { scale: calc(1 - .16 * var(--loose)); }
+.desk-scroll .scene-app .scene-chip { rotate: none; }
+.desk-scroll .scene-orbit, .desk-scroll .scene-lens { animation: none; opacity: var(--loose); }
+.desk-scroll .scene-preview picture { animation: none; }
+.hero-enter .desk-scroll .scene-app { animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .nav { view-transition-name: hub-nav; }
+  ::view-transition-group(*) { animation-duration: 220ms; animation-timing-function: ease-out; }
+  ::view-transition-old(root) { animation: page-out 160ms ease-out both; }
+  ::view-transition-new(root) { animation: page-in 220ms ease-out both; }
+  @keyframes page-out { to { opacity: 0; } }
+  @keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+}
 .btn { position: relative; isolation: isolate; overflow: hidden; border-color: var(--glass-edge); border-radius: 99px; background: var(--glass-fill); box-shadow: inset 0 1px 0 var(--glass-edge), 0 4px 10px -6px rgba(0,0,0,.16); transition: color .2s, border-color .2s, background-color .2s, translate .5s var(--ease-out); }
 .btn.primary { border-color: color-mix(in srgb, var(--accent) 65%, white); background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 85%, white), var(--accent)); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 6px 14px -9px rgba(0,0,0,.24); }
 .btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--accent-ink)); }

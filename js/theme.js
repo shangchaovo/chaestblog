@@ -1,4 +1,4 @@
-import { THEMES } from "./util.js?v=2026112804";
+import { THEMES } from "./util.js?v=2026112805";
 
 export function applyTheme(theme, persist) {
   const next = THEMES.includes(theme) ? theme : "liquid";

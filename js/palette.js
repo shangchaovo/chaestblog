@@ -1,7 +1,7 @@
-import { esc } from "./util.js?v=2026112804";
-import { getState } from "./app.js?v=2026112804";
-import { applyTheme } from "./theme.js?v=2026112804";
-import { noteHref } from "../shared/notes.mjs?v=2026112804";
+import { esc } from "./util.js?v=2026112805";
+import { getState } from "./app.js?v=2026112805";
+import { applyTheme } from "./theme.js?v=2026112805";
+import { noteHref } from "../shared/notes.mjs?v=2026112805";
 
 const MAX_RESULTS = 12;
 
@@ -92,7 +92,7 @@ function commands() {
 }
 
 let items = [];
-let active = 0;
+let active = -1;
 
 function box() {
   return document.getElementById("paletteDialog");
@@ -105,31 +105,41 @@ function paint(query) {
         .sort((a, b) => b.points - a.points).map((row) => row.item)
     : all
   ).slice(0, MAX_RESULTS);
-  active = 0;
+  active = items.length ? 0 : -1;
   const list = document.getElementById("paletteList");
   list.innerHTML = items.length
     ? items.map((item, index) => `
-      <li>
-        <button class="palette-item" type="button" role="option" id="palette-opt-${index}" data-index="${index}" aria-selected="${index === 0}">
+      <li role="presentation">
+        <button class="palette-item" type="button" role="option" tabindex="-1" id="palette-opt-${index}" data-index="${index}" aria-selected="${index === active}">
+          <span class="palette-highlight" aria-hidden="true"></span>
           <span class="palette-group">${esc(item.group)}</span>
           <span class="palette-title">${esc(item.title)}</span>
           <span class="palette-hint">${esc(item.hint || "")}</span>
         </button>
       </li>`).join("")
     : `<li class="palette-empty">没找到「${esc(query)}」</li>`;
-  syncActive();
+  list.scrollTop = 0;
+  const input = document.getElementById("paletteInput");
+  if (items.length) input.setAttribute("aria-activedescendant", "palette-opt-0");
+  else input.removeAttribute("aria-activedescendant");
 }
 
-function syncActive() {
-  const buttons = document.querySelectorAll(".palette-item");
-  buttons.forEach((button, index) => {
-    const on = index === active;
-    button.setAttribute("aria-selected", String(on));
-    button.classList.toggle("is-active", on);
-    if (on) button.scrollIntoView({ block: "nearest" });
-  });
-  const input = document.getElementById("paletteInput");
-  if (input) input.setAttribute("aria-activedescendant", buttons.length ? `palette-opt-${active}` : "");
+function select(index, reveal = false) {
+  const button = document.getElementById(`palette-opt-${index}`);
+  if (reveal) button.scrollIntoView({ block: "nearest", behavior: "instant" });
+  if (index === active) return;
+
+  const previous = document.getElementById(`palette-opt-${active}`);
+  // 从高亮当前的可见位置衔接，跨屏回绕时直接落到目标行。
+  const from = previous.querySelector(".palette-highlight").getBoundingClientRect();
+  const viewport = document.getElementById("paletteList").getBoundingClientRect();
+  const offset = from.bottom > viewport.top && from.top < viewport.bottom
+    ? from.top - button.getBoundingClientRect().top : 0;
+  button.style.setProperty("--palette-slide-from", `${offset}px`);
+  previous.setAttribute("aria-selected", "false");
+  button.setAttribute("aria-selected", "true");
+  document.getElementById("paletteInput").setAttribute("aria-activedescendant", button.id);
+  active = index;
 }
 
 function open() {
@@ -137,8 +147,8 @@ function open() {
   if (!dialog || dialog.open) return;
   const input = document.getElementById("paletteInput");
   input.value = "";
-  paint("");
   dialog.showModal();
+  paint("");
   input.focus();
 }
 
@@ -156,6 +166,7 @@ export function initPalette() {
   const input = document.getElementById("paletteInput");
 
   document.addEventListener("keydown", (event) => {
+    if (event.isComposing || event.keyCode === 229) return;
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
       open();
@@ -171,22 +182,30 @@ export function initPalette() {
   document.getElementById("openPaletteBtn")?.addEventListener("click", open);
   input?.addEventListener("input", () => paint(input.value.trim()));
   input?.addEventListener("keydown", (event) => {
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape") {
       event.preventDefault();
       dialog.close();
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       if (!items.length) return;
-      active = (active + (event.key === "ArrowDown" ? 1 : items.length - 1)) % items.length;
-      syncActive();
+      select((active + (event.key === "ArrowDown" ? 1 : items.length - 1)) % items.length, true);
     } else if (event.key === "Enter") {
       event.preventDefault();
       pick(active);
     }
   });
-  document.getElementById("paletteList")?.addEventListener("click", (event) => {
+  const list = document.getElementById("paletteList");
+  list.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || (event.movementX === 0 && event.movementY === 0)) return;
     const button = event.target.closest(".palette-item");
-    if (button) pick(Number(button.dataset.index));
+    if (button) select(Number(button.dataset.index));
+  });
+  list.addEventListener("click", (event) => {
+    const button = event.target.closest(".palette-item");
+    if (!button) return;
+    select(Number(button.dataset.index));
+    pick(active);
   });
   document.getElementById("paletteClose")?.addEventListener("click", () => dialog.close());
 

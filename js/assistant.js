@@ -1,4 +1,4 @@
-import { esc } from "./util.js?v=2026112804";
+import { esc } from "./util.js?v=2026112805";
 
 const MARK = `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="14" stroke="currentColor" stroke-opacity=".3"/><path d="M20 2v5m0 26v5M2 20h5m26 0h5" stroke="currentColor" stroke-linecap="round"/><path d="m24.8 15.2-2.4 7.2-7.2 2.4 2.4-7.2z" fill="currentColor"/><circle cx="20" cy="20" r="2" fill="var(--bg-0)"/></svg>`;
 const glyph = (path) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
