@@ -12,14 +12,12 @@
         <meta name="description" content="订阅 chaestblog 的最新博文。" />
         <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
         <link rel="alternate" type="application/rss+xml" title="chaestblog RSS" href="https://chaestblog.pages.dev/rss.xml" />
-        <link rel="stylesheet" href="/css/themes.css?v=2026112805" />
-        <link rel="stylesheet" href="/css/styles.css?v=2026112805" />
+        <link rel="stylesheet" href="/css/themes.css?v=2026112806" />
+        <link rel="stylesheet" href="/css/styles.css?v=2026112806" />
       </head>
       <body class="page rss-page">
         <div class="atmosphere" aria-hidden="true">
-          <span class="blob blob-a"></span>
-          <span class="blob blob-b"></span>
-          <span class="blob blob-c"></span>
+          <span class="desk-rulers"></span>
         </div>
         <header class="nav glass">
           <a class="brand" href="/">
@@ -87,7 +85,7 @@
             </xsl:for-each>
           </section>
         </main>
-        <script src="/js/page.js?v=2026112805" type="module"></script>
+        <script src="/js/page.js?v=2026112806" type="module"></script>
       </body>
     </html>
   </xsl:template>

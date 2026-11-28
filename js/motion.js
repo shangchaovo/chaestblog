@@ -1,5 +1,5 @@
-import { initHeroMotion } from "./hero.js?v=2026112805";
-import { initGlass, refreshGlass } from "./glass.js?v=2026112805";
+import { initHeroMotion } from "./hero.js?v=2026112806";
+import { initGlass, refreshGlass } from "./glass.js?v=2026112806";
 
 // A shared, event-driven spring loop. Idle pages use CSS/WAAPI, not a JS ticker.
 let started = false;

@@ -22,11 +22,11 @@
     <meta name="twitter:title" content="Chase Xie · 市场工具与学习产品导航" />
     <meta name="twitter:description" content="独立开发者。把已上线的市场工具和学习产品放在一页，并写下最近在盯的 AI 算力与 HBM。" />
     <meta name="twitter:image" content="https://chaestblog.pages.dev/assets/og.jpg" />
-    <link rel="icon" type="image/jpeg" href="/assets/avatar.jpg?v=2026112805" />
-    <link rel="stylesheet" href="/css/themes.css?v=2026112805" />
-    <link rel="stylesheet" href="/css/styles.css?v=2026112805" />
-    <link rel="stylesheet" href="/css/liquid.css?v=2026112805" />
-    <link rel="stylesheet" href="/css/assistant.css?v=2026112805" />
+    <link rel="icon" type="image/jpeg" href="/assets/avatar.jpg?v=2026112806" />
+    <link rel="stylesheet" href="/css/themes.css?v=2026112806" />
+    <link rel="stylesheet" href="/css/styles.css?v=2026112806" />
+    <link rel="stylesheet" href="/css/liquid.css?v=2026112806" />
+    <link rel="stylesheet" href="/css/assistant.css?v=2026112806" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -106,9 +106,7 @@
     </svg>
 
     <div class="atmosphere" aria-hidden="true">
-      <span class="blob blob-a"></span>
-      <span class="blob blob-b"></span>
-      <span class="blob blob-c"></span>
+      <span class="desk-rulers"></span>
     </div>
     <div id="danmakuStage" class="danmaku-stage" aria-hidden="true"></div>
 
@@ -206,18 +204,21 @@
       </section>
 
       <section id="sites" class="section">
-        <div class="section-head">
-          <div>
-            <p class="kicker"><svg class="ic"><use href="#i-compass"></use></svg> 01 · Live</p>
-            <h2>在线上的</h2>
-          </div>
-          <div class="section-tools">
-            <div class="site-view-switch" id="siteViews" role="group" aria-label="站点浏览方式" hidden>
-              <button type="button" data-view="flow" aria-controls="siteGrid" aria-pressed="false">流动</button>
-              <button type="button" data-view="all" aria-controls="siteGrid" aria-pressed="false">全部</button>
+        <div class="section-mast">
+          <div class="section-head">
+            <div>
+              <p class="kicker"><svg class="ic"><use href="#i-compass"></use></svg> 01 · Live</p>
+              <h2>在线上的</h2>
             </div>
-            <button class="marquee-toggle" id="toggleMarqueeBtn" type="button" aria-pressed="false" hidden><span aria-hidden="true">Ⅱ</span><span>暂停流动</span></button>
+            <div class="section-tools">
+              <div class="site-view-switch" id="siteViews" role="group" aria-label="站点浏览方式" hidden>
+                <button type="button" data-view="flow" aria-controls="siteGrid" aria-pressed="false">流动</button>
+                <button type="button" data-view="all" aria-controls="siteGrid" aria-pressed="false">全部</button>
+              </div>
+              <button class="marquee-toggle" id="toggleMarqueeBtn" type="button" aria-pressed="false" hidden><span aria-hidden="true">Ⅱ</span><span>暂停流动</span></button>
+            </div>
           </div>
+          <div class="section-art" aria-hidden="true"><span>01</span></div>
         </div>
         <div class="site-filters" id="siteFilters" role="group" aria-label="按站点分类" hidden>
           <button type="button" data-category="all" aria-controls="siteGrid">所有分类</button>
@@ -239,6 +240,7 @@
           <button class="btn primary" id="addProjectBtn" type="button"><svg class="ic"><use href="#i-plus"></use></svg>添加项目</button>
           <span class="editor-hint">可修改介绍、排序、上下线，并上传真实页面截图</span>
         </div>
+        <div class="section-rail" aria-hidden="true"></div>
         <div class="board-marquee" id="boardMarquee">
         <div class="project-board" id="siteGrid">
           <article class="card glass" data-id="predict-pulse" data-tint="green">
@@ -348,6 +350,7 @@
           </article>
         </div>
         </div>
+        <div class="section-rail" aria-hidden="true"></div>
       </section>
 
       <section id="opensource" class="section">
@@ -410,12 +413,15 @@
 
       <div class="magazine">
         <section id="notes" class="section">
-          <div class="section-head">
-            <div>
-              <p class="kicker"><svg class="ic"><use href="#i-feather"></use></svg> 02 · Notes</p>
-              <h2>观点</h2>
+          <div class="section-mast">
+            <div class="section-head">
+              <div>
+                <p class="kicker"><svg class="ic"><use href="#i-feather"></use></svg> 02 · Notes</p>
+                <h2>观点</h2>
+              </div>
+              <p class="hint"><a href="/notes/">全部观点 →</a></p>
             </div>
-            <p class="hint"><a href="/notes/">全部观点 →</a></p>
+            <div class="section-art section-art-paper" aria-hidden="true"><span>02</span></div>
           </div>
           <div class="admin-only editor-bar">
             <button class="btn primary" id="addNoteBtn" type="button"><svg class="ic"><use href="#i-plus"></use></svg>写一条</button>
@@ -438,12 +444,20 @@
         </section>
 
         <section id="watch" class="section">
-          <div class="section-head">
-            <div>
-              <p class="kicker"><svg class="ic"><use href="#i-trend"></use></svg> 03 · Watch</p>
-              <h2>最近盯的板块</h2>
+          <div class="section-mast">
+            <div class="section-head">
+              <div>
+                <p class="kicker"><svg class="ic"><use href="#i-trend"></use></svg> 03 · Watch</p>
+                <h2>最近盯的板块</h2>
+              </div>
+              <p class="hint">最近在看的方向，不是买卖建议</p>
             </div>
-            <p class="hint">最近在看的方向，不是买卖建议</p>
+            <div class="section-art" aria-hidden="true">
+              <svg viewBox="0 0 300 96" preserveAspectRatio="none" focusable="false" fill="none" stroke="currentColor">
+                <polyline vector-effect="non-scaling-stroke" points="0,80 18,75 30,80 48,63 61,67 76,43 87,57 103,52 117,64 135,39 147,42 160,20 173,34 183,28 199,45 220,23 237,30 254,12 268,21 287,7 300,11" />
+              </svg>
+              <span>03</span>
+            </div>
           </div>
           <div class="admin-only editor-bar">
             <button class="btn primary" id="addSectorBtn" type="button"><svg class="ic"><use href="#i-plus"></use></svg>加板块</button>
@@ -492,12 +506,15 @@
       </div>
 
       <section id="contact" class="section">
-        <div class="section-head">
-          <div>
-            <p class="kicker"><svg class="ic"><use href="#i-chat"></use></svg> 04 · Contact</p>
-            <h2>联系与支持</h2>
+        <div class="section-mast">
+          <div class="section-head">
+            <div>
+              <p class="kicker"><svg class="ic"><use href="#i-chat"></use></svg> 04 · Contact</p>
+              <h2>联系与支持</h2>
+            </div>
+            <p class="hint">GitHub、X、Telegram，或者请我喝杯咖啡</p>
           </div>
-          <p class="hint">GitHub、X、Telegram，或者请我喝杯咖啡</p>
+          <div class="section-art section-art-halftone" aria-hidden="true"><span>04</span></div>
         </div>
         <div class="contact-grid" id="contactGrid">
           <a class="contact glass" rel="me noopener" href="https://github.com/shangchaovo" target="_blank">
@@ -626,7 +643,7 @@
     </dialog>
 
     <div class="toast-host" id="toastHost" aria-live="polite"></div>
-    <script src="/js/main.js?v=2026112805" type="module"></script>
+    <script src="/js/main.js?v=2026112806" type="module"></script>
     <noscript>
       Chase Xie 是独立开发者。站点、观点和盯盘不需要 JavaScript 也能读。
       关于：/about/ · HBM 笔记：/notes/hbm-supply/

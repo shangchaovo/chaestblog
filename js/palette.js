@@ -1,7 +1,7 @@
-import { esc } from "./util.js?v=2026112805";
-import { getState } from "./app.js?v=2026112805";
-import { applyTheme } from "./theme.js?v=2026112805";
-import { noteHref } from "../shared/notes.mjs?v=2026112805";
+import { esc } from "./util.js?v=2026112806";
+import { getState } from "./app.js?v=2026112806";
+import { applyTheme } from "./theme.js?v=2026112806";
+import { noteHref } from "../shared/notes.mjs?v=2026112806";
 
 const MAX_RESULTS = 12;
 

@@ -1,4 +1,4 @@
-import { api, toast } from "./util.js?v=2026112805";
+import { api, toast } from "./util.js?v=2026112806";
 
 const seen = new Set();
 let danmakuVisible = false;

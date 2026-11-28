@@ -7,7 +7,7 @@ export const SITE_NAME = "chaestblog";
 export const AUTHOR = "Chase Xie";
 export const TWITTER = "@johny_xie";
 // CSS / JS 的防缓存版本号。改了样式或脚本就 bump 这里和 index.html 里的 ?v=。
-export const ASSET_V = "2026112805";
+export const ASSET_V = "2026112806";
 
 export function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -216,9 +216,7 @@ ${jsonLd}    <script>${THEME_BOOT}</script>`;
 
 function chrome() {
   return `    <div class="atmosphere" aria-hidden="true">
-      <span class="blob blob-a"></span>
-      <span class="blob blob-b"></span>
-      <span class="blob blob-c"></span>
+      <span class="desk-rulers"></span>
     </div>
     <header class="nav glass">
       <a class="brand" href="/">

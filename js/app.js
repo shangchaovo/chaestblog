@@ -1,13 +1,13 @@
-import { esc, toast, api, formatDay, icon, appIcon, shotImg } from "./util.js?v=2026112805";
-import { initMotion, refreshMotion } from "./motion.js?v=2026112805";
-import { bindThemeSwitch } from "./theme.js?v=2026112805";
-import { initAdmin } from "./admin.js?v=2026112805";
-import { initDanmaku } from "./danmaku.js?v=2026112805";
-import { initPalette } from "./palette.js?v=2026112805";
-import { noteHref } from "../shared/notes.mjs?v=2026112805";
-import { renderHeroTitle } from "./hero.js?v=2026112805";
-import { initMarquee, refreshMarquee } from "./marquee.js?v=2026112805";
-import { initAssistant } from "./assistant.js?v=2026112805";
+import { esc, toast, api, formatDay, icon, appIcon, shotImg } from "./util.js?v=2026112806";
+import { initMotion, refreshMotion } from "./motion.js?v=2026112806";
+import { bindThemeSwitch } from "./theme.js?v=2026112806";
+import { initAdmin } from "./admin.js?v=2026112806";
+import { initDanmaku } from "./danmaku.js?v=2026112806";
+import { initPalette } from "./palette.js?v=2026112806";
+import { noteHref } from "../shared/notes.mjs?v=2026112806";
+import { renderHeroTitle } from "./hero.js?v=2026112806";
+import { initMarquee, refreshMarquee } from "./marquee.js?v=2026112806";
+import { initAssistant } from "./assistant.js?v=2026112806";
 
 const RESEARCH = "https://fresearch.cc.cd/";
 const TELEGRAM_URL = "https://t.me/chaestgetrichbot";
