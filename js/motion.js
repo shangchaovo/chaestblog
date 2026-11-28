@@ -1,5 +1,6 @@
-import { initHeroMotion } from "./hero.js?v=2026112806";
-import { initGlass, refreshGlass } from "./glass.js?v=2026112806";
+import { initHeroMotion } from "./hero.js?v=2026112807";
+import { initGlass, refreshGlass } from "./glass.js?v=2026112807";
+import { initBackground } from "./bgfx.js?v=2026112807";
 
 // A shared, event-driven spring loop. Idle pages use CSS/WAAPI, not a JS ticker.
 let started = false;
@@ -268,6 +269,16 @@ function paintDesk() {
   deskChapter.style.setProperty("--desk-progress", position.toFixed(4));
 }
 
+// Remove the sticky desk's travel from both axes so forward and reverse scrolling agree.
+function backgroundProgress(scrollY, maxScroll) {
+  const y = Math.min(maxScroll, Math.max(0, scrollY));
+  if (!deskChapter?.classList.contains("desk-scroll")) return maxScroll ? y / maxScroll : 0;
+  const start = Math.min(maxScroll, Math.max(0, deskStart));
+  const end = Math.min(maxScroll, Math.max(start, deskStart + deskTravel));
+  const distance = maxScroll - (end - start);
+  return distance ? (y - Math.max(0, Math.min(y, end) - start)) / distance : 0;
+}
+
 function measureDesk() {
   if (!deskChapter) return;
   const header = document.querySelector(".nav");
@@ -406,4 +417,5 @@ export function initMotion() {
   reduce.addEventListener("change", syncPreference);
   fine.addEventListener("change", clearPointer);
   refreshMotion();
+  initBackground(backgroundProgress);
 }

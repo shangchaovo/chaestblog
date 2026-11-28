@@ -24,6 +24,8 @@
 
 首页使用静态颗粒、双层网格和宽屏侧边刻度。玻璃和墨夜主题在首屏顶部增加中性聚光。文章页的背景纹理更淡，开启减少透明度时隐藏装饰。
 
+桌面上的灰阶等高线在指针附近变亮，滚动时改变疏密。「收桌子」固定期间只响应指针。搜索、工作台和留言展开时画面暂停。手机触屏、省流量和减少动态模式使用静态背景。WebGL 渲染上限为每秒 30 帧，静止后停止绘制，持续掉帧时降低分辨率，再退回静态背景。
+
 ## 站点上还有什么
 
 - **在线站点**：就是上面这些。探活失败会从「在线」变成挂掉。
@@ -49,6 +51,7 @@ node server.js         # http://127.0.0.1:8777
 python3 scripts/test-api.py    # 接口 + 页面冒烟
 node --experimental-vm-modules scripts/test-modules.mjs # 单次启动、共享状态和模块版本
 node scripts/test-home-function.mjs # 线上首页函数、KV 失败回退和响应头
+node scripts/test-bgfx.mjs # 背景降级、暂停、帧率和空闲停帧
 node scripts/test-assistant.mjs # 内容范围、流式回答、限额、私网中转与安全渲染
 node scripts/test-assistant-workerd.mjs # 使用已安装的 Wrangler，在 Cloudflare 本身的运行时验证接口
 python3 scripts/test-assistant-ui.py # 已启动本机服务时运行；需开发机的 Playwright / Chrome

@@ -803,6 +803,7 @@ body.danmaku-hidden .danmaku-stage { display: none; }
 }
 
 .dock:not(.is-collapsed) {
+  background-color: var(--bg-0);
   left: calc(var(--dock-side) + env(safe-area-inset-left, 0px));
   max-width: 760px;
   margin-left: auto;
@@ -872,6 +873,7 @@ dialog {
 
 #editorDialog { width: min(720px, calc(100% - 24px)); }
 #adminPanelDialog { width: min(760px, calc(100% - 24px)); }
+#adminDialog, #adminPanelDialog, #editorDialog { background-color: var(--bg-0); }
 
 dialog::backdrop { background: rgba(0, 0, 0, .38); }
 dialog[open] { animation: panel-appear .14s ease-out; }
