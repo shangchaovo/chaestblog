@@ -22,11 +22,11 @@
     <meta name="twitter:title" content="Chase Xie · 市场工具与学习产品导航" />
     <meta name="twitter:description" content="独立开发者。把已上线的市场工具和学习产品放在一页，并写下最近在盯的 AI 算力与 HBM。" />
     <meta name="twitter:image" content="https://chaestblog.pages.dev/assets/og.jpg" />
-    <link rel="icon" type="image/jpeg" href="/assets/avatar.jpg?v=2026112803" />
-    <link rel="stylesheet" href="/css/themes.css?v=2026112803" />
-    <link rel="stylesheet" href="/css/styles.css?v=2026112803" />
-    <link rel="stylesheet" href="/css/liquid.css?v=2026112803" />
-    <link rel="stylesheet" href="/css/assistant.css?v=2026112803" />
+    <link rel="icon" type="image/jpeg" href="/assets/avatar.jpg?v=2026112804" />
+    <link rel="stylesheet" href="/css/themes.css?v=2026112804" />
+    <link rel="stylesheet" href="/css/styles.css?v=2026112804" />
+    <link rel="stylesheet" href="/css/liquid.css?v=2026112804" />
+    <link rel="stylesheet" href="/css/assistant.css?v=2026112804" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -203,23 +203,6 @@
             </p>
           </div>
         </article>
-        <div class="dock-row" id="visitorTools">
-          <form class="dock glass is-collapsed" id="danmakuForm">
-            <button class="dock-toggle" id="toggleDockBtn" type="button" aria-expanded="false" aria-controls="dockFields">
-              <span class="dock-mark" aria-hidden="true"><img class="app-icon" src="/assets/icons/chat.svg" alt="" width="42" height="42"></span>
-              <span>留言</span>
-            </button>
-            <div class="dock-fields" id="dockFields">
-              <label class="sr-only" for="danmakuNick">昵称</label>
-              <input class="nick" id="danmakuNick" name="nick" maxlength="12" placeholder="路过" autocomplete="nickname" />
-              <label class="sr-only" for="danmakuText">打个招呼</label>
-              <input id="danmakuText" name="text" maxlength="36" placeholder="路过的话，打个招呼…" required />
-              <button class="btn primary" type="submit"><svg class="ic"><use href="#i-send"></use></svg>发送</button>
-              <button class="btn ghost" id="toggleDanmakuViewBtn" type="button" aria-pressed="false">显示弹幕</button>
-              <button class="btn ghost" id="closeDockBtn" type="button">收起</button>
-            </div>
-          </form>
-        </div>
       </section>
 
       <section id="sites" class="section">
@@ -229,9 +212,20 @@
             <h2>在线上的</h2>
           </div>
           <div class="section-tools">
-            <p class="hint">点开就是正在跑的站点</p>
+            <div class="site-view-switch" id="siteViews" role="group" aria-label="站点浏览方式" hidden>
+              <button type="button" data-view="flow" aria-controls="siteGrid" aria-pressed="false">流动</button>
+              <button type="button" data-view="all" aria-controls="siteGrid" aria-pressed="false">全部</button>
+            </div>
             <button class="marquee-toggle" id="toggleMarqueeBtn" type="button" aria-pressed="false" hidden><span aria-hidden="true">Ⅱ</span><span>暂停流动</span></button>
           </div>
+        </div>
+        <div class="site-filters" id="siteFilters" role="group" aria-label="按站点分类" hidden>
+          <button type="button" data-category="all" aria-controls="siteGrid">所有分类</button>
+          <button type="button" data-category="market" aria-controls="siteGrid">市场</button>
+          <button type="button" data-category="learning" aria-controls="siteGrid">学习</button>
+          <button type="button" data-category="tools" aria-controls="siteGrid">工具</button>
+          <button type="button" data-category="other" aria-controls="siteGrid">其他</button>
+          <span id="siteResultCount" role="status"></span>
         </div>
         <div class="marquee-controls" id="marqueeControls" aria-label="传送带调速" hidden>
           <span class="marquee-key-hint">按住方向键</span>
@@ -361,57 +355,57 @@
           <div><p class="kicker"><svg class="ic ic-fill" aria-hidden="true"><use href="#i-github"></use></svg> GitHub · Public</p><h2>更多公开仓库</h2></div>
           <p class="hint" id="repositoryCount">12 个公开仓库 · 5 个已在上方站点展示</p>
         </div>
-        <div class="repo-grid" id="repoGrid">
-          <article class="card glass repo-card" data-id="chartbridge" data-tint="cyan">
-
-            <div class="card-top"><span class="well app"><img class="app-icon" src="/assets/icons/chart.svg" alt="" width="46" height="46"></span><span class="pill"><i class="live-dot" aria-hidden="true"></i><span class="pill-label">公开源码</span></span></div>
-            <div><span class="pill">本地研究工具</span><h3>ChartBridge · 图桥</h3></div>
-            <p>本地运行的交易研究工作台，把行情、K 线、绘图、仓位计划和基础回测放在同一工作区，并通过 MCP 与 AI Agent 共享图表上下文。</p>
-            <div class="card-links"><a class="btn primary" href="https://github.com/shangchaovo/chartbridge" target="_blank" rel="noopener"><img class="app-icon" src="/assets/icons/github.svg" alt="" width="18" height="18"> GitHub</a></div>
-          </article>
-          <article class="card glass repo-card" data-id="eastmoney-mac-import" data-tint="amber">
-
-            <div class="card-top"><span class="well app"><img class="app-icon" src="/assets/icons/file.svg" alt="" width="46" height="46"></span><span class="pill"><i class="live-dot" aria-hidden="true"></i><span class="pill-label">公开源码</span></span></div>
-            <div><span class="pill">Mac 工具</span><h3>东方财富 Mac 导入助手</h3></div>
-            <p>将 A 股代码清单导入自己的东方财富自选列表，提供代码整理与导入辅助；在个人 Mac 上运行。</p>
-            <div class="card-links"><a class="btn primary" href="https://github.com/shangchaovo/eastmoney-mac-import" target="_blank" rel="noopener"><img class="app-icon" src="/assets/icons/github.svg" alt="" width="18" height="18"> GitHub</a></div>
-          </article>
-          <article class="card glass repo-card" data-id="crypto-options-analyzer" data-tint="cyan">
-
-            <div class="card-top"><span class="well app"><img class="app-icon" src="/assets/icons/chart.svg" alt="" width="46" height="46"></span><span class="pill"><i class="live-dot" aria-hidden="true"></i><span class="pill-label">公开源码</span></span></div>
-            <div><span class="pill">期权 · 已整合</span><h3>加密期权分析器</h3></div>
-            <p>BTC / ETH 期权持仓墙、Max Pain、PCR 与偏度分析。支持本机运行，线上能力已整合到加密终端的期权 Wall。</p>
-            <div class="card-links"><a class="btn primary" href="https://github.com/shangchaovo/crypto-options-analyzer" target="_blank" rel="noopener"><img class="app-icon" src="/assets/icons/github.svg" alt="" width="18" height="18"> GitHub</a></div>
-          </article>
-          <article class="card glass repo-card" data-id="funding-dashboard" data-tint="gold">
-
-            <div class="card-top"><span class="well app"><img class="app-icon" src="/assets/icons/candles.svg" alt="" width="46" height="46"></span><span class="pill"><i class="live-dot" aria-hidden="true"></i><span class="pill-label">公开源码</span></span></div>
-            <div><span class="pill">历史 · 已整合</span><h3>资金费率看板 · 初版</h3></div>
-            <p>跨所资金费率套利看板的早期仓库。原应用文件已清空，功能与后续维护已迁移至统一的加密终端。</p>
-            <div class="card-links"><a class="btn primary" href="https://github.com/shangchaovo/funding-dashboard" target="_blank" rel="noopener"><img class="app-icon" src="/assets/icons/github.svg" alt="" width="18" height="18"> GitHub</a></div>
-          </article>
-          <article class="card glass repo-card" data-id="chaestblog" data-tint="blue">
-
-            <div class="card-top"><span class="well app"><img class="app-icon" src="/assets/icons/book.svg" alt="" width="46" height="46"></span><span class="pill"><i class="live-dot" aria-hidden="true"></i><span class="pill-label">公开源码</span></span></div>
-            <div><span class="pill">个人博客</span><h3>chaestblog · 本站源码</h3></div>
-            <p>这张个人导航的源码：Liquid Glass 界面、项目展示、观点与 RSS、内容工作台，以及 Cloudflare Pages Functions。</p>
-            <div class="card-links"><a class="btn primary" href="https://github.com/shangchaovo/chaestblog" target="_blank" rel="noopener"><img class="app-icon" src="/assets/icons/github.svg" alt="" width="18" height="18"> GitHub</a></div>
-          </article>
-          <article class="card glass repo-card" data-id="shangchaovo" data-tint="blue">
-
-            <div class="card-top"><span class="well app"><img class="app-icon" src="/assets/icons/github.svg" alt="" width="46" height="46"></span><span class="pill"><i class="live-dot" aria-hidden="true"></i><span class="pill-label">公开源码</span></span></div>
-            <div><span class="pill">Profile</span><h3>GitHub 个人主页</h3></div>
-            <p>GitHub 个人资料页的 README，集中介绍公开项目、线上入口、研究方向与联系方式。</p>
-            <div class="card-links"><a class="btn primary" href="https://github.com/shangchaovo/shangchaovo" target="_blank" rel="noopener"><img class="app-icon" src="/assets/icons/github.svg" alt="" width="18" height="18"> GitHub</a></div>
-          </article>
-          <article class="card glass repo-card" data-id="register" data-tint="violet">
-
-            <div class="card-top"><span class="well app"><img class="app-icon" src="/assets/icons/file.svg" alt="" width="46" height="46"></span><span class="pill"><i class="live-dot" aria-hidden="true"></i><span class="pill-label">公开源码</span></span></div>
-            <div><span class="pill">Fork · 域名</span><h3>is-a.dev 注册</h3></div>
-            <p>is-a.dev 域名注册仓库的个人 Fork，用于提交和维护 .is-a.dev 子域名配置；上游项目由 is-a.dev 社区维护。</p>
-            <div class="card-links"><a class="btn primary" href="https://github.com/shangchaovo/register" target="_blank" rel="noopener"><img class="app-icon" src="/assets/icons/github.svg" alt="" width="18" height="18"> GitHub</a></div>
-          </article>
-        </div>
+        <ul class="repo-list glass" id="repoGrid">
+          <li class="repo-row" data-id="chartbridge">
+            <a href="https://github.com/shangchaovo/chartbridge" target="_blank" rel="noopener">
+              <img class="app-icon" src="/assets/icons/chart.svg" alt="" width="32" height="32">
+              <span class="repo-name"><strong>ChartBridge · 图桥</strong><small>本地研究工具</small></span>
+              <span class="repo-summary">本地运行的交易研究工作台，把行情、K 线、绘图、仓位计划和基础回测放在同一工作区，并通过 MCP 与 AI Agent 共享图表上下文。</span><span class="repo-destination">GitHub ↗</span>
+            </a>
+          </li>
+          <li class="repo-row" data-id="eastmoney-mac-import">
+            <a href="https://github.com/shangchaovo/eastmoney-mac-import" target="_blank" rel="noopener">
+              <img class="app-icon" src="/assets/icons/file.svg" alt="" width="32" height="32">
+              <span class="repo-name"><strong>东方财富 Mac 导入助手</strong><small>Mac 工具</small></span>
+              <span class="repo-summary">将 A 股代码清单导入自己的东方财富自选列表，提供代码整理与导入辅助；在个人 Mac 上运行。</span><span class="repo-destination">GitHub ↗</span>
+            </a>
+          </li>
+          <li class="repo-row" data-id="crypto-options-analyzer">
+            <a href="https://github.com/shangchaovo/crypto-options-analyzer" target="_blank" rel="noopener">
+              <img class="app-icon" src="/assets/icons/chart.svg" alt="" width="32" height="32">
+              <span class="repo-name"><strong>加密期权分析器</strong><small>期权 · 已整合</small></span>
+              <span class="repo-summary">BTC / ETH 期权持仓墙、Max Pain、PCR 与偏度分析。支持本机运行，线上能力已整合到加密终端的期权 Wall。</span><span class="repo-destination">GitHub ↗</span>
+            </a>
+          </li>
+          <li class="repo-row" data-id="funding-dashboard">
+            <a href="https://github.com/shangchaovo/funding-dashboard" target="_blank" rel="noopener">
+              <img class="app-icon" src="/assets/icons/candles.svg" alt="" width="32" height="32">
+              <span class="repo-name"><strong>资金费率看板 · 初版</strong><small>历史 · 已整合</small></span>
+              <span class="repo-summary">跨所资金费率套利看板的早期仓库。原应用文件已清空，功能与后续维护已迁移至统一的加密终端。</span><span class="repo-destination">GitHub ↗</span>
+            </a>
+          </li>
+          <li class="repo-row" data-id="chaestblog">
+            <a href="https://github.com/shangchaovo/chaestblog" target="_blank" rel="noopener">
+              <img class="app-icon" src="/assets/icons/book.svg" alt="" width="32" height="32">
+              <span class="repo-name"><strong>chaestblog · 本站源码</strong><small>个人博客</small></span>
+              <span class="repo-summary">这张个人导航的源码：Liquid Glass 界面、项目展示、观点与 RSS、内容工作台，以及 Cloudflare Pages Functions。</span><span class="repo-destination">GitHub ↗</span>
+            </a>
+          </li>
+          <li class="repo-row" data-id="shangchaovo">
+            <a href="https://github.com/shangchaovo/shangchaovo" target="_blank" rel="noopener">
+              <img class="app-icon" src="/assets/icons/github.svg" alt="" width="32" height="32">
+              <span class="repo-name"><strong>GitHub 个人主页</strong><small>Profile</small></span>
+              <span class="repo-summary">GitHub 个人资料页的 README，集中介绍公开项目、线上入口、研究方向与联系方式。</span><span class="repo-destination">GitHub ↗</span>
+            </a>
+          </li>
+          <li class="repo-row" data-id="register">
+            <a href="https://github.com/shangchaovo/register" target="_blank" rel="noopener">
+              <img class="app-icon" src="/assets/icons/file.svg" alt="" width="32" height="32">
+              <span class="repo-name"><strong>is-a.dev 注册</strong><small>Fork · 域名</small></span>
+              <span class="repo-summary">is-a.dev 域名注册仓库的个人 Fork，用于提交和维护 .is-a.dev 子域名配置；上游项目由 is-a.dev 社区维护。</span><span class="repo-destination">GitHub ↗</span>
+            </a>
+          </li>
+        </ul>
       </section>
 
       <div class="magazine">
@@ -540,6 +534,24 @@
       </section>
     </main>
 
+    <div id="visitorTools">
+      <form class="dock glass is-collapsed" id="danmakuForm" hidden>
+        <button class="dock-toggle" id="toggleDockBtn" type="button" aria-expanded="false" aria-controls="dockFields">
+          <span class="dock-mark" aria-hidden="true"><img class="app-icon" src="/assets/icons/chat.svg" alt="" width="42" height="42"></span>
+          <span>留言</span>
+        </button>
+        <div class="dock-fields" id="dockFields">
+          <label class="sr-only" for="danmakuNick">昵称</label>
+          <input class="nick" id="danmakuNick" name="nick" maxlength="12" placeholder="路过" autocomplete="nickname" />
+          <label class="sr-only" for="danmakuText">打个招呼</label>
+          <input id="danmakuText" name="text" maxlength="36" placeholder="路过的话，打个招呼…" required />
+          <button class="btn primary" type="submit"><svg class="ic"><use href="#i-send"></use></svg>发送</button>
+          <button class="btn ghost" id="toggleDanmakuViewBtn" type="button" aria-pressed="false">显示弹幕</button>
+          <button class="btn ghost" id="closeDockBtn" type="button">收起</button>
+        </div>
+      </form>
+    </div>
+
     <dialog id="paletteDialog" aria-label="命令面板">
       <div class="modal glass palette">
         <div class="palette-head">
@@ -614,7 +626,7 @@
     </dialog>
 
     <div class="toast-host" id="toastHost" aria-live="polite"></div>
-    <script src="/js/main.js?v=2026112803" type="module"></script>
+    <script src="/js/main.js?v=2026112804" type="module"></script>
     <noscript>
       Chase Xie 是独立开发者。站点、观点和盯盘不需要 JavaScript 也能读。
       关于：/about/ · HBM 笔记：/notes/hbm-supply/

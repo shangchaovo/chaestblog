@@ -1,4 +1,4 @@
-import { api, toast } from "./util.js?v=2026112803";
+import { api, toast } from "./util.js?v=2026112804";
 
 const seen = new Set();
 let danmakuVisible = false;
@@ -36,12 +36,30 @@ export function initDanmaku() {
   const toggleDock = document.getElementById("toggleDockBtn");
   const closeDock = document.getElementById("closeDockBtn");
   const toggleView = document.getElementById("toggleDanmakuViewBtn");
+  const viewport = window.visualViewport;
+
+  const syncViewport = () => {
+    if (!viewport) return;
+    const keyboard = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+    form.style.setProperty("--dock-vh", `${viewport.height}px`);
+    form.style.setProperty("--dock-keyboard", `${keyboard}px`);
+  };
 
   const setDockOpen = (open) => {
     form.classList.toggle("is-collapsed", !open);
     toggleDock?.setAttribute("aria-expanded", String(open));
-    if (open) document.getElementById("danmakuText")?.focus();
-    else toggleDock?.focus();
+    if (open) {
+      syncViewport();
+      viewport?.addEventListener("resize", syncViewport);
+      viewport?.addEventListener("scroll", syncViewport);
+      document.getElementById("danmakuText")?.focus({ preventScroll: true });
+    } else {
+      viewport?.removeEventListener("resize", syncViewport);
+      viewport?.removeEventListener("scroll", syncViewport);
+      form.style.removeProperty("--dock-vh");
+      form.style.removeProperty("--dock-keyboard");
+      toggleDock?.focus({ preventScroll: true });
+    }
   };
 
   const setDanmakuVisible = (visible) => {
@@ -83,5 +101,6 @@ export function initDanmaku() {
       toast(error.message || "没发出去，稍后再试");
     }
   });
+  form.hidden = false;
   setInterval(() => pull(false), 8000);
 }

@@ -1,5 +1,5 @@
-import { initHeroMotion } from "./hero.js?v=2026112803";
-import { initGlass, refreshGlass } from "./glass.js?v=2026112803";
+import { initHeroMotion } from "./hero.js?v=2026112804";
+import { initGlass, refreshGlass } from "./glass.js?v=2026112804";
 
 // A shared, event-driven spring loop. Idle pages use CSS/WAAPI, not a JS ticker.
 let started = false;
@@ -235,7 +235,7 @@ export function refreshMotion() {
   for (const [node, animation] of revealAnimations) if (!node.isConnected) animation.cancel();
   // Retire detached admin/content renders without keeping old nodes alive.
   for (const item of moving) if (!item.element.isConnected) moving.delete(item);
-  document.querySelectorAll(".section-head, .board-marquee, .repo-card, .note, .sector, .contact, .archive-note, .rss-entry").forEach((node) => {
+  document.querySelectorAll(".section-head, .board-marquee, .repo-list, .note, .sector, .contact, .archive-note, .rss-entry").forEach((node) => {
     if (!observed.has(node)) {
       observed.add(node);
       // Prepare only content below the fold. Already-painted content stays visible.

@@ -1,18 +1,33 @@
-import { esc, toast, api, formatDay, icon, appIcon, shotImg } from "./util.js?v=2026112803";
-import { initMotion, refreshMotion } from "./motion.js?v=2026112803";
-import { bindThemeSwitch } from "./theme.js?v=2026112803";
-import { initAdmin } from "./admin.js?v=2026112803";
-import { initDanmaku } from "./danmaku.js?v=2026112803";
-import { initPalette } from "./palette.js?v=2026112803";
-import { noteHref } from "../shared/notes.mjs?v=2026112803";
-import { renderHeroTitle } from "./hero.js?v=2026112803";
-import { initMarquee, refreshMarquee } from "./marquee.js?v=2026112803";
-import { initAssistant } from "./assistant.js?v=2026112803";
+import { esc, toast, api, formatDay, icon, appIcon, shotImg } from "./util.js?v=2026112804";
+import { initMotion, refreshMotion } from "./motion.js?v=2026112804";
+import { bindThemeSwitch } from "./theme.js?v=2026112804";
+import { initAdmin } from "./admin.js?v=2026112804";
+import { initDanmaku } from "./danmaku.js?v=2026112804";
+import { initPalette } from "./palette.js?v=2026112804";
+import { noteHref } from "../shared/notes.mjs?v=2026112804";
+import { renderHeroTitle } from "./hero.js?v=2026112804";
+import { initMarquee, refreshMarquee } from "./marquee.js?v=2026112804";
+import { initAssistant } from "./assistant.js?v=2026112804";
 
 const RESEARCH = "https://fresearch.cc.cd/";
 const TELEGRAM_URL = "https://t.me/chaestgetrichbot";
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let marqueePlaying = true;
+let siteView = "flow";
+let siteCategory = "all";
+
+const categoryTags = {
+  market: new Set(["预测市场", "美股研究", "加密", "股票", "交易", "资讯", "模拟盘"]),
+  learning: new Set(["学习", "课程导航", "扑克教学", "规则教学", "棋类教学"]),
+  tools: new Set(["工具", "出行"]),
+};
+
+function categoryOf(item) {
+  for (const [category, tags] of Object.entries(categoryTags)) {
+    if (tags.has(item.tag)) return category;
+  }
+  return "other";
+}
 
 const state = {
   site: null,
@@ -166,18 +181,54 @@ function siteCardHtml(item, clone) {
     </article>`;
 }
 
+function directoryCard(item) {
+  const github = item.github && item.githubPublic !== false;
+  return `<article class="directory-card glass" data-id="${esc(item.id)}">
+    <a class="directory-title" href="${esc(item.live)}" target="_blank" rel="noopener">
+      ${appIcon(item.icon || "book", 40)}<div><small>${esc(item.tag)}</small><h3>${esc(item.name)}</h3></div><span class="directory-arrow" aria-hidden="true">↗</span>
+    </a>
+    <p>${esc(item.summary)}</p>
+    <div class="directory-meta"><span class="pill live" data-health="${esc(item.id)}"><i class="live-dot" aria-hidden="true"></i><span class="pill-label">在线</span></span>
+      ${item.updatedAt ? `<time>${esc(formatDay(item.updatedAt))}</time>` : ""}
+      ${github ? `<a href="${esc(item.github)}" target="_blank" rel="noopener">GitHub ↗</a>` : ""}
+    </div>
+  </article>`;
+}
+
 function renderSites() {
   const items = visibleProjects();
   setSectionVisible("siteGrid", items.length > 0);
   const track = document.getElementById("siteGrid");
   if (!track) return;
-  const reduceMotion = reducedMotion.matches;
-  const canMarquee = !state.admin && !reduceMotion && items.length >= 4;
-  const build = (clone) => items.map((item) => siteCardHtml(item, clone)).join("");
-  track.innerHTML = canMarquee ? build(false) + build(true) : build(false);
-  document.body.classList.toggle("marquee-on", canMarquee);
-  syncMarqueeButton(canMarquee);
-  if (canMarquee) {
+  const flowAvailable = !state.admin && !reducedMotion.matches && items.length >= 4;
+  const flowing = flowAvailable && siteView === "flow";
+  const directory = !state.admin && !flowing;
+  const views = document.getElementById("siteViews");
+  views.hidden = !flowAvailable;
+  for (const button of views.querySelectorAll("[data-view]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.view === (flowing ? "flow" : "all")));
+  }
+  const filters = document.getElementById("siteFilters");
+  filters.hidden = !directory;
+  track.classList.toggle("site-directory", directory);
+  if (directory) {
+    const available = new Set(items.map(categoryOf));
+    if (!available.has(siteCategory)) siteCategory = "all";
+    for (const button of filters.querySelectorAll("[data-category]")) {
+      const category = button.dataset.category;
+      button.hidden = category !== "all" && !available.has(category);
+      button.setAttribute("aria-pressed", String(category === siteCategory));
+    }
+    const results = siteCategory === "all" ? items : items.filter((item) => categoryOf(item) === siteCategory);
+    document.getElementById("siteResultCount").textContent = `${results.length} 个站点`;
+    track.innerHTML = results.map(directoryCard).join("");
+  } else {
+    const originals = items.map((item) => siteCardHtml(item, false)).join("");
+    track.innerHTML = flowing ? originals + items.map((item) => siteCardHtml(item, true)).join("") : originals;
+  }
+  document.body.classList.toggle("marquee-on", flowing);
+  syncMarqueeButton(flowing);
+  if (flowing) {
     requestAnimationFrame(() => {
       const half = track.scrollWidth / 2;
       track.style.setProperty("--board-dur", `${Math.max(28, half / 48)}s`);
@@ -193,12 +244,18 @@ function renderRepositories() {
   const items = state.admin ? [] : publicProjects.filter((item) => !item.live);
   setSectionVisible("repoGrid", items.length > 0);
   const grid = document.getElementById("repoGrid");
-  if (grid) grid.innerHTML = items.map((item) => siteCardHtml(item, false)).join("");
+  if (grid) grid.innerHTML = items.map((item) => `<li class="repo-row" data-id="${esc(item.id)}">
+    <a href="${esc(item.github)}" target="_blank" rel="noopener">
+      ${appIcon(item.icon || "github", 32)}
+      <span class="repo-name"><strong>${esc(item.name)}</strong><small>${esc(item.tag)}</small></span>
+      <span class="repo-summary">${esc(item.summary)}</span><span class="repo-destination">GitHub ↗</span>
+    </a>
+  </li>`).join("");
   const count = document.getElementById("repositoryCount");
   if (count) count.textContent = `${publicProjects.length} 个公开仓库 · ${publicProjects.filter((item) => item.live).length} 个已在上方站点展示`;
 }
 
-function syncMarqueeButton(canMarquee = !state.admin && !reducedMotion.matches && visibleProjects().length >= 4) {
+function syncMarqueeButton(canMarquee) {
   const toggle = document.getElementById("toggleMarqueeBtn");
   if (!toggle) return;
   toggle.hidden = !canMarquee;
@@ -358,14 +415,28 @@ async function initialize() {
   initDanmaku();
   initPalette();
   initAssistant();
+  function refreshSiteView() {
+    renderSites();
+    applyHealth();
+    refreshMotion();
+  }
+  document.getElementById("siteViews").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-view]");
+    if (!button || button.dataset.view === siteView) return;
+    siteView = button.dataset.view;
+    refreshSiteView();
+  });
+  document.getElementById("siteFilters").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-category]");
+    if (!button || button.dataset.category === siteCategory) return;
+    siteCategory = button.dataset.category;
+    refreshSiteView();
+  });
   document.getElementById("toggleMarqueeBtn")?.addEventListener("click", () => {
     marqueePlaying = !marqueePlaying;
-    syncMarqueeButton();
+    syncMarqueeButton(true);
   });
-  reducedMotion.addEventListener?.("change", () => {
-    renderSites();
-    refreshMotion();
-  });
+  reducedMotion.addEventListener?.("change", refreshSiteView);
   // The live carousel changes the fallback grid's height; restore this section's deep link after rendering.
   if (location.hash === "#opensource") {
     requestAnimationFrame(() => document.getElementById("opensource")?.scrollIntoView({ block: "start", behavior: "instant" }));

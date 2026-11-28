@@ -1,4 +1,4 @@
-import { THEMES } from "./util.js?v=2026112803";
+import { THEMES } from "./util.js?v=2026112804";
 
 export function applyTheme(theme, persist) {
   const next = THEMES.includes(theme) ? theme : "liquid";
@@ -11,10 +11,62 @@ export function applyTheme(theme, persist) {
   }
 }
 
+function bindCompactNav(header) {
+  const mobile = window.matchMedia("(max-width: 720px) and (prefers-reduced-motion: no-preference)");
+  const menu = header.querySelector(".nav-more");
+  let compact = false;
+  let pivot = 0;
+
+  function expand() {
+    if (compact) {
+      header.classList.remove("nav-compact");
+      header.style.removeProperty("--nav-row-space");
+      compact = false;
+    }
+    pivot = Math.max(0, window.scrollY);
+  }
+
+  function trackScroll() {
+    const root = document.documentElement;
+    // Ignore elastic overscroll at both ends when measuring a direction change.
+    const y = Math.max(0, Math.min(window.scrollY, root.scrollHeight - root.clientHeight));
+    if (y <= 72 || menu?.open || header.querySelector(":focus-visible")) {
+      expand();
+      pivot = y;
+    } else if (compact) {
+      pivot = Math.max(pivot, y);
+      if (pivot - y >= 24) expand();
+    } else {
+      pivot = Math.min(pivot, y);
+      if (y < 144 || y - pivot < 48) return;
+      const fullHeight = header.offsetHeight;
+      header.classList.add("nav-compact");
+      // Move the missing row into the sticky header's top margin to keep anchors in place.
+      header.style.setProperty("--nav-row-space", `${fullHeight - header.offsetHeight}px`);
+      compact = true;
+      pivot = y;
+    }
+  }
+
+  function configure() {
+    expand();
+    if (mobile.matches) window.addEventListener("scroll", trackScroll, { passive: true });
+    else window.removeEventListener("scroll", trackScroll);
+  }
+  header.addEventListener("focusin", (event) => {
+    if (event.target.matches(":focus-visible")) expand();
+  });
+  menu?.addEventListener("toggle", () => { if (menu.open) expand(); });
+  window.addEventListener("pageshow", expand);
+  mobile.addEventListener("change", configure);
+  configure();
+}
+
 function bindCurrentNav() {
   const header = document.querySelector(".nav");
   const links = Array.from(header?.querySelectorAll(".nav-links a[href]") || []);
   if (!links.length) return;
+  bindCompactNav(header);
 
   if (!document.getElementById("top")) {
     if (document.body.classList.contains("notfound-page")) return;
@@ -35,7 +87,8 @@ function bindCurrentNav() {
   function update() {
     frame = 0;
     const atEnd = window.scrollY > 0 && Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
-    const line = atEnd ? Infinity : header.getBoundingClientRect().bottom + 48;
+    const reservedRow = parseFloat(header.style.getPropertyValue("--nav-row-space")) || 0;
+    const line = atEnd ? Infinity : header.getBoundingClientRect().bottom + reservedRow + 48;
     let selected = bySection.get("top");
     for (const section of sections) {
       const rect = section.getBoundingClientRect();

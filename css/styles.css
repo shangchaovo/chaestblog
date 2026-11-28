@@ -47,7 +47,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 body {
   position: relative;
   z-index: 1;
-  padding-bottom: 36px;
+  padding-bottom: calc(var(--dock-h) + 36px + env(safe-area-inset-bottom, 0px));
 }
 
 .wrap {
@@ -791,18 +791,24 @@ body.danmaku-hidden .danmaku-stage { display: none; }
   to { transform: translateX(-110%); }
 }
 
-.dock-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-top: 16px;
-}
-
 .dock {
-  width: min(760px, 100%);
+  --dock-side: 18px;
+  --dock-bottom: 16px;
+  position: fixed;
+  right: calc(var(--dock-side) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--dock-bottom) + env(safe-area-inset-bottom, 0px) + var(--dock-keyboard, 0px));
+  z-index: 35;
   padding: 10px;
   border-radius: 18px;
+}
+
+.dock:not(.is-collapsed) {
+  left: calc(var(--dock-side) + env(safe-area-inset-left, 0px));
+  max-width: 760px;
+  margin-left: auto;
+  max-height: calc(var(--dock-vh, 100dvh) - var(--dock-bottom) - 8px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
 }
 
 .dock.is-collapsed {
@@ -1099,6 +1105,7 @@ dialog[open] { animation: panel-appear .14s ease-out; }
   .card[data-id="predict-pulse"] .card-top { padding-top: 0; }
   .card[data-id="predict-pulse"] h3 { font-size: 22px; }
   .card[data-id="predict-pulse"] .card-links { margin-bottom: 0; }
+  .dock:not(.is-collapsed) { --dock-side: 12px; --dock-bottom: 12px; }
   .dock-fields { flex-wrap: wrap; }
   .dock-fields::before { display: none; }
   .dock-fields input.nick, .dock-fields input { flex: 1 1 100%; font-size: 16px; }

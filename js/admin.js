@@ -1,5 +1,5 @@
-import { api, toast, uid, esc } from "./util.js?v=2026112803";
-import { getState, setAdmin, setContent, render } from "./app.js?v=2026112803";
+import { api, toast, uid, esc } from "./util.js?v=2026112804";
+import { getState, setAdmin, setContent, render } from "./app.js?v=2026112804";
 
 function dialog(id) {
   return document.getElementById(id);
