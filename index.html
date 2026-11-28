@@ -22,11 +22,11 @@
     <meta name="twitter:title" content="Chase Xie · 市场工具与学习产品导航" />
     <meta name="twitter:description" content="独立开发者。把已上线的市场工具和学习产品放在一页，并写下最近在盯的 AI 算力与 HBM。" />
     <meta name="twitter:image" content="https://chaestblog.pages.dev/assets/og.jpg" />
-    <link rel="icon" type="image/jpeg" href="/assets/avatar.jpg?v=2026103101" />
-    <link rel="stylesheet" href="/css/themes.css?v=2026103101" />
-    <link rel="stylesheet" href="/css/styles.css?v=2026103101" />
-    <link rel="stylesheet" href="/css/liquid.css?v=2026103101" />
-    <link rel="stylesheet" href="/css/assistant.css?v=2026103101" />
+    <link rel="icon" type="image/jpeg" href="/assets/avatar.jpg?v=2026112803" />
+    <link rel="stylesheet" href="/css/themes.css?v=2026112803" />
+    <link rel="stylesheet" href="/css/styles.css?v=2026112803" />
+    <link rel="stylesheet" href="/css/liquid.css?v=2026112803" />
+    <link rel="stylesheet" href="/css/assistant.css?v=2026112803" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -203,6 +203,23 @@
             </p>
           </div>
         </article>
+        <div class="dock-row" id="visitorTools">
+          <form class="dock glass is-collapsed" id="danmakuForm">
+            <button class="dock-toggle" id="toggleDockBtn" type="button" aria-expanded="false" aria-controls="dockFields">
+              <span class="dock-mark" aria-hidden="true"><img class="app-icon" src="/assets/icons/chat.svg" alt="" width="42" height="42"></span>
+              <span>留言</span>
+            </button>
+            <div class="dock-fields" id="dockFields">
+              <label class="sr-only" for="danmakuNick">昵称</label>
+              <input class="nick" id="danmakuNick" name="nick" maxlength="12" placeholder="路过" autocomplete="nickname" />
+              <label class="sr-only" for="danmakuText">打个招呼</label>
+              <input id="danmakuText" name="text" maxlength="36" placeholder="路过的话，打个招呼…" required />
+              <button class="btn primary" type="submit"><svg class="ic"><use href="#i-send"></use></svg>发送</button>
+              <button class="btn ghost" id="toggleDanmakuViewBtn" type="button" aria-pressed="false">显示弹幕</button>
+              <button class="btn ghost" id="closeDockBtn" type="button">收起</button>
+            </div>
+          </form>
+        </div>
       </section>
 
       <section id="sites" class="section">
@@ -523,22 +540,6 @@
       </section>
     </main>
 
-    <form class="dock glass is-collapsed" id="danmakuForm">
-      <button class="dock-toggle" id="toggleDockBtn" type="button" aria-expanded="false" aria-controls="dockFields">
-        <span class="dock-mark" aria-hidden="true"><img class="app-icon" src="/assets/icons/chat.svg" alt="" width="42" height="42"></span>
-        <span>留言</span>
-      </button>
-      <div class="dock-fields" id="dockFields">
-        <label class="sr-only" for="danmakuNick">昵称</label>
-        <input class="nick" id="danmakuNick" name="nick" maxlength="12" placeholder="路过" autocomplete="nickname" />
-        <label class="sr-only" for="danmakuText">打个招呼</label>
-        <input id="danmakuText" name="text" maxlength="36" placeholder="路过的话，打个招呼…" required />
-        <button class="btn primary" type="submit"><svg class="ic"><use href="#i-send"></use></svg>发送</button>
-        <button class="btn ghost" id="toggleDanmakuViewBtn" type="button" aria-pressed="false">显示弹幕</button>
-        <button class="btn ghost" id="closeDockBtn" type="button">收起</button>
-      </div>
-    </form>
-
     <dialog id="paletteDialog" aria-label="命令面板">
       <div class="modal glass palette">
         <div class="palette-head">
@@ -613,7 +614,7 @@
     </dialog>
 
     <div class="toast-host" id="toastHost" aria-live="polite"></div>
-    <script src="/js/main.js?v=2026103101" type="module"></script>
+    <script src="/js/main.js?v=2026112803" type="module"></script>
     <noscript>
       Chase Xie 是独立开发者。站点、观点和盯盘不需要 JavaScript 也能读。
       关于：/about/ · HBM 笔记：/notes/hbm-supply/

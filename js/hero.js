@@ -63,8 +63,8 @@ export function renderHeroTitle(text) {
   headline = element;
   source = text;
   phrase = 0;
-  letters = 0;
-  deleting = false;
+  letters = Array.from(source).length;
+  deleting = true;
   if (!started) {
     element.textContent = text;
     return;
@@ -88,7 +88,7 @@ export function renderHeroTitle(text) {
   line.setAttribute("aria-hidden", "true");
   typed = document.createElement("span");
   typed.id = "heroTyped";
-  typed.textContent = "";
+  typed.textContent = source;
   line.append(typed);
   element.append(line);
   element.classList.add("headline-animated");

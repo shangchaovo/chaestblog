@@ -1,4 +1,4 @@
-import { api, toast } from "./util.js?v=2026103101";
+import { api, toast } from "./util.js?v=2026112803";
 
 const seen = new Set();
 let danmakuVisible = false;
@@ -38,9 +38,10 @@ export function initDanmaku() {
   const toggleView = document.getElementById("toggleDanmakuViewBtn");
 
   const setDockOpen = (open) => {
-    form?.classList.toggle("is-collapsed", !open);
+    form.classList.toggle("is-collapsed", !open);
     toggleDock?.setAttribute("aria-expanded", String(open));
-    if (open) requestAnimationFrame(() => document.getElementById("danmakuText")?.focus());
+    if (open) document.getElementById("danmakuText")?.focus();
+    else toggleDock?.focus();
   };
 
   const setDanmakuVisible = (visible) => {
@@ -57,6 +58,12 @@ export function initDanmaku() {
   setDanmakuVisible(danmakuVisible);
   toggleDock?.addEventListener("click", () => setDockOpen(true));
   closeDock?.addEventListener("click", () => setDockOpen(false));
+  form.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !event.isComposing && !form.classList.contains("is-collapsed")) {
+      event.preventDefault();
+      setDockOpen(false);
+    }
+  });
   toggleView?.addEventListener("click", () => setDanmakuVisible(!danmakuVisible));
 
   form.addEventListener("submit", async (event) => {

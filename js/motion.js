@@ -1,13 +1,12 @@
-import { initHeroMotion } from "./hero.js?v=2026103101";
-import { initGlass, refreshGlass } from "./glass.js?v=2026103101";
+import { initHeroMotion } from "./hero.js?v=2026112803";
+import { initGlass, refreshGlass } from "./glass.js?v=2026112803";
 
 // A shared, event-driven spring loop. Idle pages use CSS/WAAPI, not a JS ticker.
 let started = false;
 let revealObserver;
 let visibilityObserver;
 const observed = new WeakSet();
-const revealed = new WeakSet();
-const revealAnimations = new Set();
+const revealAnimations = new Map();
 const moving = new Set();
 const springs = new WeakMap();
 let frame = 0;
@@ -15,6 +14,9 @@ let previousTime = 0;
 let reduce;
 let fine;
 let hovered;
+let board;
+let boardPointer;
+let boardFrame = 0;
 let magnet;
 let sceneSpring;
 let sceneElement;
@@ -104,7 +106,7 @@ function leaveSurface() {
   hovered = null;
 }
 
-function followSurface(element, event) {
+function followSurface(element, event, movingCard = false) {
   if (hovered?.element !== element) {
     leaveSurface();
     let sheen = element.querySelector(":scope > .glass-sheen");
@@ -128,13 +130,34 @@ function followSurface(element, event) {
     light.value = [x,y];
     element.classList.add("is-pointed");
   }
+  if (movingCard) hovered.bounds = element.getBoundingClientRect();
   const { bounds, light, tilt } = hovered;
   const x = event.clientX - bounds.left;
   const y = event.clientY - bounds.top;
-  light.target = [x,y];
-  tilt.target = [Math.max(-.5, Math.min(.5, x / bounds.width - .5)) * 7, Math.max(-.5, Math.min(.5, .5 - y / bounds.height)) * 6];
-  wake(light);
+  light.target[0] = x;
+  light.target[1] = y;
+  tilt.target[0] = Math.max(-.5, Math.min(.5, x / bounds.width - .5)) * 7;
+  tilt.target[1] = Math.max(-.5, Math.min(.5, .5 - y / bounds.height)) * 6;
+  if (movingCard) light.paint(light.target);
+  else wake(light);
   wake(tilt);
+}
+
+// The belt keeps moving under a stationary mouse, including the gap between cards.
+function trackBoardPointer() {
+  boardFrame = 0;
+  if (!boardPointer || document.hidden || reduce.matches || !fine.matches || !document.body.classList.contains("marquee-on")) return;
+  const target = document.elementFromPoint(boardPointer.clientX, boardPointer.clientY);
+  if (!board.contains(target)) { boardPointer = null; leaveSurface(); return; }
+  const card = target.closest(".card");
+  if (card) followSurface(card, boardPointer, true); else leaveSurface();
+  if (!document.body.classList.contains("marquee-paused") && (!board.matches(":focus-within") || document.body.classList.contains("marquee-steering"))) {
+    boardFrame = requestAnimationFrame(trackBoardPointer);
+  }
+}
+
+function queueBoardPointer() {
+  if (boardPointer && !boardFrame) boardFrame = requestAnimationFrame(trackBoardPointer);
 }
 
 function movePointer(event) {
@@ -142,7 +165,13 @@ function movePointer(event) {
   const target = event.target instanceof Element ? event.target : null;
   if (!target) return;
   const surface = target.closest(".card, .note, .sector, .contact, .scene-chip, .avatar-frame, .rss-entry, .archive-item");
-  if (surface) followSurface(surface, event); else leaveSurface();
+  if (board?.contains(target) && document.body.classList.contains("marquee-on")) {
+    boardPointer = event;
+    queueBoardPointer();
+  } else {
+    boardPointer = null;
+    if (surface) followSurface(surface, event); else leaveSurface();
+  }
 
   const button = target.closest(".hero-actions .btn, .hero-link, .marquee-toggle, .palette-entry, .dock-toggle");
   if (magnet?.element !== button) {
@@ -192,27 +221,35 @@ function reveal(entries) {
     if (!entry.isIntersecting) continue;
     const node = entry.target;
     revealObserver.unobserve(node);
-    if (reduce.matches || revealed.has(node)) continue;
-    revealed.add(node);
-    const animation = node.animate([
-      { opacity: 0, transform: "translate3d(0,28px,0) scale(.98)" },
-      { opacity: 1, transform: "none" },
-    ], { duration: 800, delay: Math.min(stagger++ * 65, 195), easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" });
-    revealAnimations.add(animation);
-    animation.finished.finally(() => revealAnimations.delete(animation)).catch(() => {});
+    const animation = revealAnimations.get(node);
+    if (!animation) continue;
+    animation.effect.updateTiming({ delay: Math.min(stagger++ * 45, 90) });
+    animation.play();
   }
 }
 
 export function refreshMotion() {
   if (!started) return;
   refreshGlass();
-  if (document.body.classList.contains("admin")) { clearPointer(); cancelPress(); }
+  if (document.body.classList.contains("admin")) { boardPointer = null; clearPointer(); cancelPress(); }
+  for (const [node, animation] of revealAnimations) if (!node.isConnected) animation.cancel();
   // Retire detached admin/content renders without keeping old nodes alive.
   for (const item of moving) if (!item.element.isConnected) moving.delete(item);
   document.querySelectorAll(".section-head, .board-marquee, .repo-card, .note, .sector, .contact, .archive-note, .rss-entry").forEach((node) => {
     if (!observed.has(node)) {
       observed.add(node);
-      revealObserver.observe(node);
+      // Prepare only content below the fold. Already-painted content stays visible.
+      if (!reduce.matches && node.getBoundingClientRect().top >= window.innerHeight) {
+        const animation = node.animate([
+          { opacity: 0, translate: "0 12px" },
+          { opacity: 1, translate: "0 0" },
+        ], { duration: 340, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" });
+        animation.pause();
+        animation.currentTime = 0;
+        revealAnimations.set(node, animation);
+        animation.finished.finally(() => revealAnimations.delete(node)).catch(() => {});
+        revealObserver.observe(node);
+      }
       if (node.matches(".board-marquee")) visibilityObserver.observe(node);
     }
   });
@@ -231,7 +268,7 @@ function syncPreference() {
       item.paint(item.value);
     }
     moving.clear();
-    for (const animation of revealAnimations) animation.cancel();
+    for (const animation of revealAnimations.values()) animation.cancel();
     document.documentElement.classList.remove("hero-enter");
     if (sceneElement) sceneElement.style.translate = "";
   }
@@ -245,7 +282,7 @@ export function initMotion() {
   reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   fine = window.matchMedia("(hover: hover) and (pointer: fine)");
   initGlass();
-  revealObserver = new IntersectionObserver(reveal, { threshold: .08 });
+  revealObserver = new IntersectionObserver(reveal, { rootMargin: "0px 0px 32px 0px" });
   visibilityObserver = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) target.classList.toggle("is-offscreen", !isIntersecting);
   }, { rootMargin: "80px" });
@@ -274,6 +311,15 @@ export function initMotion() {
     bar.append(progress);
     nav.append(bar);
   }
+  board = document.getElementById("boardMarquee");
+  if (board) {
+    board.addEventListener("pointerleave", () => { boardPointer = null; leaveSurface(); });
+    board.addEventListener("focusout", queueBoardPointer);
+    new MutationObserver(queueBoardPointer).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+  document.addEventListener("focusin", (event) => {
+    for (const [node, animation] of revealAnimations) if (node.contains(event.target)) animation.cancel();
+  });
   document.addEventListener("pointermove", movePointer, { passive: true });
   document.addEventListener("pointerleave", () => { clearPointer(); cancelPress(); });
   document.addEventListener("pointerdown", (event) => {
@@ -295,12 +341,13 @@ export function initMotion() {
   }, { passive: true });
   document.addEventListener("pointerup", (event) => { if (event.pointerId === pressed?.pointerId) releasePress(); }, { passive: true });
   document.addEventListener("pointercancel", cancelPress, { passive: true });
-  window.addEventListener("blur", () => { clearPointer(); cancelPress(); });
+  window.addEventListener("blur", () => { boardPointer = null; clearPointer(); cancelPress(); });
   window.addEventListener("scroll", () => {
     if (scrollFrame) return;
     scrollFrame = requestAnimationFrame(() => {
       scrollFrame = 0;
       clearPointer();
+      queueBoardPointer();
       if (sceneElement && !reduce.matches && window.innerWidth > 720) {
         sceneElement.style.translate = `0 ${Math.min(window.scrollY * .065, 18)}px`;
       }
@@ -312,6 +359,7 @@ export function initMotion() {
   document.addEventListener("visibilitychange", () => {
     document.body.classList.toggle("motion-hidden", document.hidden);
     if (document.hidden) {
+      boardPointer = null;
       clearPointer();
       cancelPress();
       cancelAnimationFrame(frame);
