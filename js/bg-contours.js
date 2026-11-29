@@ -21,7 +21,7 @@ function fragmentSource(webgl2) {
     uniform vec3 viewport; // CSS width, height, backing pixels per CSS pixel
     uniform vec3 light;    // CSS x, y, strength
     uniform vec4 paint;    // progress, reveal, ink, alpha
-    uniform vec2 column;
+    uniform vec3 column; // left, right, transient vertical stretch
 
     float valueNoise(vec2 p) {
       vec2 cell = floor(p);
@@ -44,6 +44,7 @@ function fragmentSource(webgl2) {
         // Sampling toward the lamp moves the visible contours outward.
         sampleAt -= delta * (12.0 * glow / max(radius, 12.0));
       }
+      sampleAt.y = (sampleAt.y - viewport.y * 0.5) / (1.0 + column.z) + viewport.y * 0.5;
       vec2 p = sampleAt * (1.0 / 320.0) + vec2(3.7, 8.1);
       p += mix(0.28, 0.85, paint.x) * sin(p.yx + vec2(1.3, 4.6));
       const mat2 octave = mat2(1.6, 1.2, -1.2, 1.6);
@@ -80,7 +81,7 @@ export function createContours(canvas) {
   const viewport = new Float32Array(3);
   const light = new Float32Array(3);
   const paint = new Float32Array(4);
-  const column = new Float32Array(2);
+  const column = new Float32Array(3);
   let program, buffer, uniforms;
 
   function release() {
@@ -154,11 +155,11 @@ export function createContours(canvas) {
     }
     gl.uniform3fv(uniforms.light, light);
     gl.uniform4fv(uniforms.paint, paint);
-    gl.uniform2fv(uniforms.column, column);
+    gl.uniform3fv(uniforms.column, column);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  function draw(x, y, lamp, progress, reveal, ink, alpha, left, right) {
+  function draw(x, y, lamp, progress, reveal, ink, alpha, left, right, stretch) {
     light[0] = x;
     light[1] = y;
     light[2] = lamp;
@@ -168,6 +169,7 @@ export function createContours(canvas) {
     paint[3] = alpha;
     column[0] = left;
     column[1] = right;
+    column[2] = stretch;
     render();
   }
 

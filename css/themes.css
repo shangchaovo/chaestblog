@@ -34,6 +34,7 @@
   --danger: #b45661;
   --chip: rgba(255,255,255,.58);
   --desk-light: rgb(255 255 255 / 65%);
+  --touch-light: rgb(255 255 255 / 56%);
   --ambient-shadow: #bcbcbc;
   --grid-ink: 0 0 0;
   --minor-grid-alpha: .045;
@@ -64,6 +65,7 @@
   --danger: #a76050;
   --chip: rgba(255,255,255,.4);
   --desk-light: transparent;
+  --touch-light: rgb(255 255 255 / 24%);
   --ambient-shadow: #cecece;
   --grid-ink: 82 82 82;
   --minor-grid-alpha: .035;
@@ -94,6 +96,7 @@
   --danger: #e59caa;
   --chip: rgba(255,255,255,.055);
   --desk-light: rgb(255 255 255 / 8%);
+  --touch-light: rgb(255 255 255 / 7%);
   --ambient-shadow: #383838;
   --grid-ink: 255 255 255;
   --minor-grid-alpha: .05;
@@ -118,6 +121,16 @@ body {
 }
 .atmosphere { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 #bgfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.touch-lamp {
+  position: absolute;
+  width: min(88vw, 420px);
+  aspect-ratio: 1;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, var(--touch-light), transparent);
+  pointer-events: none;
+}
 .atmosphere::before, .atmosphere::after {
   content: "";
   position: absolute;
@@ -141,12 +154,26 @@ body:not(.page) {
   background-repeat: no-repeat;
 }
 .page .atmosphere { opacity: .56; }
+.desk-rulers { display: none; }
 @media (min-width: 1200px) {
-  .desk-rulers { position: absolute; inset: 24px max(10px, calc((100% - 1200px) / 4)); color: rgb(var(--grid-ink) / .16); }
+  .desk-rulers {
+    position: absolute;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    inset: 24px max(10px, calc((100% - 1200px) / 4));
+    padding-block-end: 14px;
+    color: var(--sub);
+    writing-mode: vertical-rl;
+    font: 500 10px/1 var(--font-mono);
+    white-space: nowrap;
+  }
   .desk-rulers::before, .desk-rulers::after {
     content: "";
     position: absolute;
-    inset-block: 0;
+    top: 0;
+    bottom: 0;
+    color: rgb(var(--grid-ink) / .16);
     width: 12px;
     border-left: 1px solid currentColor;
     background: repeating-linear-gradient(to bottom, currentColor 0 1px, transparent 1px 80px) left top / 100% 100% no-repeat,

@@ -3,12 +3,15 @@ import assert from "node:assert/strict";
 import { backgroundMode, createBackgroundClock } from "../js/bg-clock.js";
 
 assert.equal(backgroundMode({}), "live");
+assert.equal(backgroundMode({ smallCoarse: true }), "touch");
 for (const flag of ["hidden", "offscreen", "panel"]) {
   assert.equal(backgroundMode({ [flag]: true }), "pause", flag);
+  assert.equal(backgroundMode({ smallCoarse: true, [flag]: true }), "pause", flag);
 }
-for (const flag of ["reducedMotion", "reducedTransparency", "saveData", "smallCoarse", "forcedColors"]) {
+for (const flag of ["reducedMotion", "reducedTransparency", "saveData", "forcedColors"]) {
   assert.equal(backgroundMode({ [flag]: true }), "css", flag);
   assert.equal(backgroundMode({ [flag]: true, hidden: true, panel: true }), "css", flag);
+  assert.equal(backgroundMode({ [flag]: true, smallCoarse: true }), "css", flag);
 }
 
 function host({ ratio = 2, draw = () => true } = {}) {

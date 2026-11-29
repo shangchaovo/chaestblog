@@ -2,9 +2,9 @@ const DRAW_INTERVAL = 1000 / 30;
 const IDLE_LIMIT = 3000;
 
 export function backgroundMode({ hidden, offscreen, panel, reducedMotion, reducedTransparency, saveData, smallCoarse, forcedColors }) {
-  if (reducedMotion || reducedTransparency || saveData || smallCoarse || forcedColors) return "css";
+  if (reducedMotion || reducedTransparency || saveData || forcedColors) return "css";
   if (hidden || offscreen || panel) return "pause";
-  return "live";
+  return smallCoarse ? "touch" : "live";
 }
 
 export function createBackgroundClock({

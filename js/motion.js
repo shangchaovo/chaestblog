@@ -1,6 +1,6 @@
-import { initHeroMotion } from "./hero.js?v=2026112807";
-import { initGlass, refreshGlass } from "./glass.js?v=2026112807";
-import { initBackground } from "./bgfx.js?v=2026112807";
+import { initHeroMotion } from "./hero.js?v=2026112808";
+import { initGlass, refreshGlass } from "./glass.js?v=2026112808";
+import { initBackground } from "./bgfx.js?v=2026112808";
 
 // A shared, event-driven spring loop. Idle pages use CSS/WAAPI, not a JS ticker.
 let started = false;
@@ -279,6 +279,10 @@ function backgroundProgress(scrollY, maxScroll) {
   return distance ? (y - Math.max(0, Math.min(y, end) - start)) / distance : 0;
 }
 
+function deskPinned(scrollY) {
+  return deskChapter?.classList.contains("desk-scroll") && scrollY >= deskStart && scrollY <= deskStart + deskTravel;
+}
+
 function measureDesk() {
   if (!deskChapter) return;
   const header = document.querySelector(".nav");
@@ -317,6 +321,26 @@ function syncPreference() {
   measureDesk();
 }
 
+function observeWatchLine() {
+  const line = document.querySelector("#watch .section-art polyline");
+  if (!line) return;
+  let entered = false;
+  function finish() {
+    line.classList.remove("drawing");
+    observer.disconnect();
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entered && !entry.isIntersecting) return finish();
+    if (entered || !entry.isIntersecting) return;
+    entered = true;
+    if (reduce.matches) return finish();
+    line.addEventListener("animationend", finish, { once: true });
+    line.addEventListener("animationcancel", finish, { once: true });
+    line.classList.add("drawing");
+  });
+  observer.observe(line);
+}
+
 export function initMotion() {
   // Content stays fully usable when enhancement APIs are unavailable.
   if (started || typeof IntersectionObserver === "undefined" || typeof Element === "undefined" || !Element.prototype.animate) return;
@@ -326,6 +350,7 @@ export function initMotion() {
   fine = window.matchMedia("(hover: hover) and (pointer: fine)");
   initGlass();
   revealObserver = new IntersectionObserver(reveal, { rootMargin: "0px 0px 32px 0px" });
+  observeWatchLine();
   visibilityObserver = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) target.classList.toggle("is-offscreen", !isIntersecting);
   }, { rootMargin: "80px" });
@@ -391,6 +416,24 @@ export function initMotion() {
   document.addEventListener("pointerup", (event) => { if (event.pointerId === pressed?.pointerId) releasePress(); }, { passive: true });
   document.addEventListener("pointercancel", cancelPress, { passive: true });
   window.addEventListener("blur", () => { boardPointer = null; clearPointer(); cancelPress(); });
+  const rulers = document.querySelector(".desk-rulers");
+  const coordinate = document.createTextNode("");
+  rulers?.append(coordinate);
+  const wide = window.matchMedia("(min-width: 1200px)");
+  function paintScrollPosition() {
+    const height = Math.max(0, document.documentElement.scrollHeight - document.documentElement.clientHeight);
+    const y = Math.min(height, Math.max(0, window.scrollY));
+    if (progress) progress.style.transform = `scaleX(${height ? y / height : 0})`;
+    if (rulers && wide.matches) {
+      const reading = `Y ${Math.round(y)} / ${height}`;
+      if (coordinate.data !== reading) coordinate.data = reading;
+    }
+  }
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(paintScrollPosition).observe(document.body);
+  wide.addEventListener("change", paintScrollPosition);
+  window.addEventListener("pageshow", paintScrollPosition);
+  window.addEventListener("resize", paintScrollPosition, { passive: true });
+  paintScrollPosition();
   window.addEventListener("scroll", () => {
     if (scrollFrame) return;
     scrollFrame = requestAnimationFrame(() => {
@@ -398,8 +441,7 @@ export function initMotion() {
       clearPointer();
       queueBoardPointer();
       paintDesk();
-      const height = document.documentElement.scrollHeight - window.innerHeight;
-      if (progress) progress.style.transform = `scaleX(${height > 0 ? window.scrollY / height : 0})`;
+      paintScrollPosition();
     });
   }, { passive: true });
   window.addEventListener("resize", () => { clearPointer(); measureDesk(); }, { passive: true });
@@ -417,5 +459,5 @@ export function initMotion() {
   reduce.addEventListener("change", syncPreference);
   fine.addEventListener("change", clearPointer);
   refreshMotion();
-  initBackground(backgroundProgress);
+  initBackground(backgroundProgress, deskPinned);
 }
